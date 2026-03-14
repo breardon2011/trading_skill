@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "strategy_name": "temperature_ladder",
+  "station": "KDEN",
+  "bias_corrections": {
+    "KDEN": {
+      "clear_adj_f": 1.2,
+      "cold_front_adj_f": -3.5,
+      "chinook_adj_f": 4.8,
+      "heat_dome_adj_f": 2.1
+    }
+  },
+  "regime_confidence_scalers": {
+    "clear": 1.0,
+    "cold_front": 0.90,
+    "chinook": 0.70,
+    "heat_dome": 0.90
+  },
+  "entry_threshold_by_spread": {
+    "tight_lt_0.03": "skip",
+    "normal_0.03_0.07": "full_size",
+    "wide_gt_0.07": "half_size"
+  },
+  "prediction_method": "nws_forecast + bias_correction * regime_scaler"
+}

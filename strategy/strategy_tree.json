@@ -1,0 +1,132 @@
+[
+  {
+    "id": "root",
+    "hypothesis": "Temperature markets have exploitable NWS forecast bias",
+    "status": "active",
+    "parent_id": null,
+    "children_ids": [
+      "nws_bias",
+      "low_temp"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "nws_bias",
+    "hypothesis": "NWS vs consumer app bias creates systematic mispricing",
+    "status": "active",
+    "parent_id": "root",
+    "children_ids": [
+      "continental",
+      "coastal"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "continental",
+    "hypothesis": "Continental stations (KDEN, KORD, KDFW) have larger biases due to terrain effects",
+    "status": "active",
+    "parent_id": "nws_bias",
+    "children_ids": [
+      "cold_front_bias",
+      "chinook_effect"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "cold_front_bias",
+    "hypothesis": "Cold front passages at KDEN cause NWS to overshoot high by 3-5\u00b0F",
+    "status": "hypothesized",
+    "parent_id": "continental",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "chinook_effect",
+    "hypothesis": "Chinook downslope events at KDEN cause NWS to undershoot high",
+    "status": "hypothesized",
+    "parent_id": "continental",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "coastal",
+    "hypothesis": "Coastal stations (KSFO, KLAX) have smaller bias \u2014 marine layer dominates",
+    "status": "hypothesized",
+    "parent_id": "nws_bias",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": []
+  },
+  {
+    "id": "low_temp",
+    "hypothesis": "Low temperature markets may also have exploitable bias",
+    "status": "frontier",
+    "parent_id": "root",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": [
+      "Haven't tested low temp markets at all"
+    ]
+  }
+]

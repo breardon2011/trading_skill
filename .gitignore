@@ -1,0 +1,10 @@
+
+env
+.env
+.claude
+__pycache__/
+*.pyc
+*.db
+*.duckdb
+.DS_Store
+*.csv

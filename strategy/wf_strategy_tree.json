@@ -1,0 +1,222 @@
+[
+  {
+    "id": "root",
+    "hypothesis": "Temperature markets may have exploitable forecast bias",
+    "status": "hypothesized",
+    "parent_id": null,
+    "children_ids": [
+      "55397cd1",
+      "98fd6fde",
+      "7df0928e",
+      "209917e1"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [],
+    "coverage_gaps": [
+      "Cold front, chinook, and heat_dome regimes have zero trades in the observed window \u2014 we have no empirical basis for their bias corrections yet and cannot validate or improve them. Need data collection strategy targeting these regimes.",
+      "The threshold of 53\u00b0F for splitting clear_cool vs clear_warm is estimated from 10 observations and may not be stable. The optimal split threshold should be re-evaluated after 20+ clear-regime observations, and a conditional_rules approach may be more precise than a hard regime split.",
+      "Seasonal instability of clear-regime bias corrections: the clear_cool correction reversed sign between early and late March, suggesting NWS bias for cool clear days is a function of month/solar declination angle, not just temperature. A temporal conditioning variable (e.g., day-of-year or month) may be needed to capture this drift, and the current static correction cannot handle it.",
+      "Chinook and cold_front regimes each have exactly 1 observation \u2014 insufficient to validate any bias correction. We need a targeted data collection strategy for these regimes (e.g., backtesting on known chinook and cold-front event dates at KDEN) before trusting any correction values for live trading.",
+      "Cold front bias magnitude varies substantially with the pre-frontal NWS forecast temperature (small bias ~+2\u00b0F for cool fronts, large bias ~+7\u00b0F for warm fronts), but the threshold of 55\u00b0F used in the conditional rule is estimated from only N=2 per bin. The optimal threshold could range from 50-65\u00b0F, and a regression-based continuous correction (bias = f(nws_forecast)) may outperform a binary split. This should be re-evaluated after 10+ cold front observations per bin.",
+      "Seasonal timing of cold front arrival at KDEN may affect the bias magnitude independently of forecast temperature: spring cold fronts (April) in this sample showed smaller errors (+1.2, +2.8\u00b0F) while late spring/early summer fronts (May) showed larger errors (+6.4, +7.7\u00b0F). This could reflect stronger pre-frontal heating in May amplifying the NWS overshoot, or differences in synoptic-scale forcing. A month or day-of-year conditioning variable for cold front bias correction has not been explored and could be valuable if the warm-front conditional rule shows residual seasonal drift.",
+      "Heat dome error magnitude may be a function of the day-within-event (Day 1 vs Day 3+ of a persistent heat dome): NWS models may underforecast more severely on later days of a multi-day heat dome as heat accumulates in the soil and urban fabric, but the current model treats all heat dome days identically. The 2024-06-13 error of -5.5\u00b0F and 2024-06-15 error of -4.5\u00b0F may reflect mid-event amplification while the 2024-06-22/23 errors (-1.4, 0.0) near the end of the event period are smaller. A 'day-in-sequence' conditioning variable has never been explored.",
+      "The heat dome regime currently has no defined NWS forecast level conditioning: errors of -5.5\u00b0F (NWS=90.5\u00b0F) and -4.5\u00b0F (NWS=87.5\u00b0F) are larger than errors near -1.2 to -1.4\u00b0F (NWS=91.8-95.6\u00b0F), suggesting a possible non-linear relationship where moderate heat dome forecasts are undershot more severely than extreme forecasts (perhaps because NWS models are anchored near climatological extremes for very high forecasts). A conditional rule splitting heat dome by NWS forecast level (e.g., <92\u00b0F vs >=92\u00b0F) has not been explored and could reduce residual variance.",
+      "Cold front bias conditioning on season vs. forecast temperature is still unresolved: the new winter data (NWS < 40\u00b0F, errors ~+3.1\u00b0F) is consistent with the forecast-temperature conditional rule but could also reflect a seasonal effect (winter Arctic fronts vs. spring Pacific fronts). We cannot yet distinguish whether the key variable is the NWS forecast temperature level or the calendar month, because in this dataset low forecast temperatures only appear in winter. A backtest targeting cold front events at KDEN across a wider seasonal range (e.g., KDEN cold fronts in October with NWS forecast 35-45\u00b0F) would help disentangle the two explanations.",
+      "Chinook regime has no conditioning on NWS forecast level despite preliminary evidence that colder base-state chinooks (NWS~34\u00b0F) show larger NWS underforecast errors (~-6.9\u00b0F) than warmer base-state chinooks (NWS~55\u00b0F, error ~-5.3\u00b0F). With only N=3 observations total it is too early to implement a conditional rule, but this gap should be actively monitored: if the pattern persists at N=6+, a conditional split (e.g., NWS < 45\u00b0F \u2192 bias -7.0\u00b0F; NWS >= 45\u00b0F \u2192 bias -5.0\u00b0F) could meaningfully improve chinook calibration. The physical mechanism \u2014 stronger relative warming from a colder starting point during downslope events \u2014 is plausible and worth tracking.",
+      "Chinook regime classifier false positive rate: the 2025-01-27 event (NWS=49.5\u00b0F, actual=49.0\u00b0F, error=+0.5\u00b0F, labeled chinook) demonstrates that the regime classifier can misidentify non-chinook days as chinooks. We have no systematic analysis of what distinguishes true chinook events (large NWS underforecast) from failed/marginal chinook events (NWS accurate) beyond the regime label itself. A secondary verification filter using NWS model wind forecasts, surface pressure gradient forecasts, or 700mb temperature anomalies has never been explored and could dramatically reduce the false positive rate in this high-stakes regime.",
+      "Cold front bias variance within the NWS<40\u00b0F bin is alarmingly high: errors of +2.1\u00b0F, +3.0\u00b0F, +3.1\u00b0F, +3.2\u00b0F (tight Arctic cluster) coexist with a +7.4\u00b0F outlier for NWS=29.4\u00b0F in February 2025. The +7.4\u00b0F case may represent a distinct synoptic pattern \u2014 possibly a cutoff low or deep trough pattern distinct from the Arctic high-pressure cold fronts that produced the tight +3.1\u00b0F cluster. The current model has no way to distinguish these sub-types within the cold NWS<40\u00b0F bin, and a single flat +5.5\u00b0F correction will systematically overcorrect the Arctic-advection cluster and undercorrect the deep-trough pattern. A feature distinguishing these cold front sub-types (e.g., 500mb geopotential height anomaly or the 24h NWS forecast change) has never been explored.",
+      "Middle cold-front bin (NWS 40\u201355\u00b0F) seasonal sub-structure: winter cases show ~+6.4\u00b0F errors while spring cases show ~+3.75\u00b0F errors in the same bin. The current flat +4.5\u00b0F correction will systematically overcorrect spring fronts and undercorrect winter fronts. A month-conditioned rule (e.g., Oct\u2013Feb \u2192 +6.5\u00b0F; Mar\u2013May \u2192 +4.0\u00b0F; Jun\u2013Sep \u2192 TBD) for this bin has never been implemented and the data now motivate it. This is the highest-priority unresolved structural issue in the cold front regime.",
+      "Chinook regime classifier verification: the 2025-03-20 chinook (NWS=53.7\u00b0F, error=-3.3\u00b0F) is lower-magnitude than typical chinook events \u2014 it produced correct directional prediction but with only -3.3\u00b0F NWS underforecast vs the -5.5\u00b0F correction. If future low-magnitude confirmed chinooks cluster near -3\u00b0F, a sub-regime split by event intensity (possibly proxied by NWS forecast change from D-2 to D-1) could improve calibration in the moderate chinook range without touching the strong-event correction.",
+      "Seasonal conditioning for cold_front warm bin (NWS>=55\u00b0F): the current dataset now contains both summer (May-June, errors ~+7.9\u00b0F) and autumn (October, error=-1.2\u00b0F; October errors +4.1, +2.6\u00b0F in mid-range) cold front cases, demonstrating at least a 9\u00b0F swing in bias across seasons for the warm NWS bin. No month-conditioned rule has been implemented for this bin, and no systematic backtest of KDEN cold front events across all calendar months has been performed. A monthly or seasonal stratification of warm-bin cold front data (e.g., summer June-August vs. transitional Sep-Nov vs. spring Mar-May) is the most urgent data collection priority for the cold_front regime.",
+      "Autumn cold front prediction reliability at KDEN near NWS>=55\u00b0F: the 2025-10-20 miss represents the first confirmed case where the NWS underforecast a warm-bin cold front day. It is unknown whether this is a consistent autumn pattern (NWS systematically underforecasts pre-frontal highs in October-November when solar heating is moderate but fronts are weaker) or an isolated event. No analysis of KDEN cold front NWS forecast accuracy in September-November has been performed, and the strategy has no mechanism to reduce or zero out the warm-bin correction in autumn months. This gap directly caused the worst prediction in the current evaluation window.",
+      "Chinook false-positive rate as a function of NWS forecast temperature has never been systematically analyzed: across all chinook-labeled trades to date, we have no estimate of what fraction of days labeled 'chinook' by the classifier are genuine downslope events vs. days with surface wind anomalies that don't produce meaningful warming. A retrospective analysis of KDEN chinook-labeled days against observed temperature anomalies (actual minus climatological mean) would reveal whether classifier reliability degrades above certain NWS temperature thresholds, and could motivate a hard skip rule for warm-base chinooks (NWS>=60\u00b0F) where two of two labeled events showed no chinook signature.",
+      "Winter season (December-February) chinook events at KDEN may have systematically different characteristics than autumn and spring chinooks due to the stronger temperature inversion and lower tropopause: a true winter chinook at KDEN requires breaking through a more stable boundary layer, making the warming event more binary (either dramatic warming occurs or nothing happens) and increasing the false-positive rate for marginal events. No seasonal stratification of chinook event reliability has been performed, and the current model treats all chinook events identically regardless of calendar month."
+    ]
+  },
+  {
+    "id": "55397cd1",
+    "hypothesis": "KDEN clear-regime NWS forecast bias is a continuous function of forecast temperature, not a binary split \u2014 a linear regression correction (e.g., bias = a * nws_forecast + b) may outperform both a flat correction and a two-way split by capturing the smooth transition from NWS-overforecast at cold temps to NWS-underforecast at warm temps.",
+    "status": "frontier",
+    "parent_id": "root",
+    "children_ids": [
+      "fc3e0f0c"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The current data shows a clear gradient: errors go from +4.9\u00b0F at NWS=50.9 to -3.3\u00b0F at NWS=62.7, suggesting a monotonic relationship between forecast temperature and NWS bias direction. Once 20+ clear-regime observations are available, fitting a linear bias model could yield better-calibrated probabilities than threshold-based regime splits, especially near the crossover zone (~53\u00b0F) where both corrections are near zero anyway."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "fc3e0f0c",
+    "hypothesis": "The clear_cool NWS bias at KDEN is not a stable function of temperature level alone but varies seasonally with solar declination: early March cool clear days exhibit NWS overforecasting (boundary layer suppression dominates) while late March cool clear days exhibit NWS underforecasting (solar heating overcomes suppression). A day-of-year \u00d7 temperature interaction term may be required to model this correctly, making a static split threshold insufficient.",
+    "status": "frontier",
+    "parent_id": "55397cd1",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "Node 55397cd1 hypothesizes a continuous temperature-dependent bias function for clear days. The v1.1 data reveals an additional dimension: the direction of bias for cool clear days (NWS forecast <53\u00b0F) has reversed sign across just ~4 weeks, from +2.5\u00b0F (early March) to approximately -1\u00b0F (late March). This cannot be captured by a temperature-only regression and requires a temporal interaction. This child node extends the parent's linear regression idea to a two-dimensional correction surface."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "98fd6fde",
+    "hypothesis": "Cold front NWS overforecast bias at KDEN is a joint function of both pre-frontal forecast temperature AND the month/season: warm-season fronts (May-August, NWS>=55\u00b0F) exhibit 2-3x larger NWS overshoot than spring fronts (March-April) at similar forecast temperatures, because higher sensible heat flux and stronger pre-frontal mixing in summer create a larger contrast between the NWS-modeled warm high and the front-limited actual high. A two-dimensional correction surface (forecast_temp \u00d7 month) would outperform the single-variable conditional rule currently implemented.",
+    "status": "frontier",
+    "parent_id": "root",
+    "children_ids": [
+      "1eed5ede",
+      "26208e87",
+      "b98220d6"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The current window shows May cold front errors (+6.4, +7.7\u00b0F) are roughly 2.5x larger than April cold front errors (+1.2, +2.8\u00b0F) despite similar NWS forecast ranges. This is consistent with seasonal modulation of pre-frontal boundary layer depth and sensible heat flux at KDEN. If this pattern holds, the conditional rule threshold of 55\u00b0F will be insufficient in summer (where even NWS forecasts of 70-80\u00b0F cold front days will be systematically over-penalized) and the interaction term would be essential for accurate pricing of summer cold front contracts."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "7df0928e",
+    "hypothesis": "Heat dome NWS underforecast bias at KDEN is a function of the sequential day-within-event: early heat dome days (Day 1-2) show smaller NWS errors (~1-2\u00b0F) because NWS models capture the onset reasonably well, while mid-event days (Day 3-5) show the largest errors (~4-6\u00b0F) as soil moisture depletion and urban heat island accumulation amplify afternoon highs beyond model expectations, and late-event days show moderate errors as synoptic forcing weakens. A day-in-sequence feature would allow a time-varying bias correction across a heat dome episode, substantially outperforming the current flat -2.5\u00b0F correction.",
+    "status": "frontier",
+    "parent_id": "root",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The current heat_dome correction is flat across all days of a heat dome event, but the N=9 data show that error magnitude is not uniform \u2014 the largest errors (-4.5, -5.5\u00b0F) occur on dates that appear to be mid-event while smaller errors cluster near event boundaries. This is consistent with known KDEN meteorology where soil desiccation and heat storage intensify over multi-day events. If confirmed with labeled day-in-sequence data, this would allow the model to be more aggressive mid-event and more conservative on onset/decay days, directly reducing Brier score variance within the heat dome regime."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "1eed5ede",
+    "hypothesis": "Cold front NWS overforecast bias at KDEN in the cold-temperature bin (NWS < 40\u00b0F) is driven primarily by the depth and speed of the associated Arctic air mass, not by forecast temperature level per se: shallow, fast-moving Arctic fronts cause the NWS to correctly time the temperature drop but underestimate its magnitude, while the 3-bin conditional rule (NWS<40, 40-55, >=55) is a useful proxy but the true causal variable is 850mb temperature advection rate. A conditioning variable such as the forecast 850mb temperature or the 24h temperature change could predict cold-front error magnitude better than NWS surface forecast alone, and would explain why winter cold front errors are tighter (all Arctic source) than spring cool front errors (mixed Pacific/Arctic source).",
+    "status": "frontier",
+    "parent_id": "98fd6fde",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The parent node identified that cold front bias is a joint function of forecast temperature and month/season. This child node sharpens the hypothesis: the three new winter cold front observations (NWS < 40\u00b0F, errors +3.0, +2.8, +3.5\u00b0F) have remarkably low variance (std ~0.35\u00b0F), suggesting a single dominant physical mechanism in that bin. The tight clustering points toward a regime-internal variable (Arctic air mass characteristics) rather than a continuous temperature \u00d7 season surface. This is the most actionable next research direction given the quality of the new data."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "209917e1",
+    "hypothesis": "Chinook events at KDEN where the NWS surface forecast is in the 45-55\u00b0F range are qualitatively different from cold-base-state chinooks (NWS<45\u00b0F) and warm-base-state chinooks (NWS>55\u00b0F): the 45-55\u00b0F range represents an ambiguous thermal regime where downslope warming may be partially offset by residual cold air pooling in the Denver basin, leading to high variance in actual warming magnitude and a near-zero mean NWS error, making this sub-range essentially unforecastable and a candidate for skipping. The 2025-01-27 catastrophic miss (NWS=49.5\u00b0F, error=+0.5\u00b0F, pred=0.98, outcome=0) is the first data point suggesting this middle range has zero or negative edge.",
+    "status": "frontier",
+    "parent_id": "root",
+    "children_ids": [
+      "cbecc7a3"
+    ],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The 2025-01-27 chinook false positive (NWS=49.5\u00b0F) produced the worst single trade this window (Brier=0.9545). Combined with the existing belief that colder-base chinooks show larger underforecast errors, there may be a trimodal structure: cold chinooks (NWS<45\u00b0F) with large errors ~-5 to -9\u00b0F, warm chinooks (NWS>55\u00b0F) with consistent errors ~-5 to -7\u00b0F, and an ambiguous middle range (45-55\u00b0F) where the chinook correction has low reliability. Identifying and skipping the 45-55\u00b0F range could eliminate the most catastrophic miss class while preserving edge in both cold and warm chinook sub-regimes. This directly addresses the highest-Brier failure mode in the current window."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "26208e87",
+    "hypothesis": "Cold front NWS overforecast bias in the 40\u201355\u00b0F bin at KDEN is fundamentally a function of air mass origin and season, not forecast temperature level: winter Arctic-origin fronts (October\u2013February) cause ~+6\u20139\u00b0F NWS overshoot because the Arctic air mass is denser and colder than NWS models resolve, while spring Pacific-origin fronts (March\u2013May) cause only ~+3.5\u20134\u00b0F overshoot because Pacific air masses have lower static stability contrast and NWS models handle the timing better. A month-of-year split within the 40\u201355\u00b0F bin (cold-season rule: +6.5\u00b0F; warm-season rule: +4.0\u00b0F) would reduce the within-bin variance by ~50% and eliminate the current systematic cross-seasonal miscalibration.",
+    "status": "frontier",
+    "parent_id": "98fd6fde",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The current window provided the first direct within-bin seasonal contrast: two March spring front cases (NWS=46.8\u00b0F, +3.8\u00b0F; NWS=52.7\u00b0F, +3.7\u00b0F) vs two winter cases in the same 40\u201355\u00b0F bin (NWS=44.7\u00b0F, +8.7\u00b0F; NWS=43.1\u00b0F, +4.1\u00b0F). While the winter sample is itself heterogeneous (one anomalously high case), the spring cases are tightly clustered around +3.75\u00b0F \u2014 a full 2.6\u00b0F below the winter mean. This is the most direct empirical support yet for the seasonal\u00d7forecast-temperature interaction hypothesis in node 98fd6fde, and a month-conditioned split is now the logical next implementation step."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "b98220d6",
+    "hypothesis": "Cold front warm-bin (NWS>=55\u00b0F) NWS bias at KDEN is strongly seasonal and reverses sign between summer and autumn: summer fronts (June-August) produce large NWS overforecasting (+7-9\u00b0F) because intense pre-frontal solar heating creates afternoon highs that NWS models overshoot when the front arrives, while autumn fronts (September-November) produce near-zero or slightly negative NWS error because weaker solar angles and lower sensible heat flux mean there is little pre-frontal overheating to miss. A month-conditional rule for the warm bin (Jun-Aug: +7.5\u00b0F; Sep-Nov: 0.0\u00b0F; Mar-May: +4.0\u00b0F; Dec-Feb: TBD) would eliminate the catastrophic autumn warm-bin misfires while preserving the summer correction that is well-supported by data.",
+    "status": "frontier",
+    "parent_id": "98fd6fde",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The 2025-10-20 event (NWS=59.8\u00b0F, error=-1.2\u00b0F) is the first direct empirical contradiction of the warm-bin cold front correction (+7.5\u00b0F), and it occurred in October \u2014 a transitional season with fundamentally different solar geometry from the May-June cases that motivated the +7.5\u00b0F value. This new hypothesis is a direct child of 98fd6fde (which predicted that warm-season fronts produce 2-3x larger NWS overshoot than spring fronts) and extends it to predict that autumn fronts may have near-zero or negative warm-bin bias. The physical mechanism is quantitative: pre-frontal insolation at Denver in October (solar zenith ~50-60\u00b0) is roughly 40-50% of June insolation, reducing the boundary layer heating that drives NWS overshoot in summer warm-bin fronts."
+    ],
+    "coverage_gaps": []
+  },
+  {
+    "id": "cbecc7a3",
+    "hypothesis": "Chinook classifier labels at KDEN for warm-base-state days (NWS>=50\u00b0F) have a false-positive rate of approximately 50%+ based on the two available data points (Jan-27-2025 NWS=49.5\u00b0F error=+0.5\u00b0F; Dec-31-2025 NWS=65.6\u00b0F error=+1.6\u00b0F), compared to a near-zero false-positive rate for cold-base chinooks (NWS<45\u00b0F, all confirmed true events). This suggests the classifier is triggering on surface wind signatures that are necessary but not sufficient for downslope warming at warm base states, where the pre-existing warm air mass leaves little thermodynamic room for additional chinook amplification. The regime should be split into NWS<50\u00b0F (high-confidence, strong correction) and NWS>=50\u00b0F (low-confidence, weak or zero correction, candidate for skip_regimes pending N>=6 in this bin).",
+    "status": "frontier",
+    "parent_id": "209917e1",
+    "children_ids": [],
+    "evidence": {
+      "n_trades": 0,
+      "brier_score": null,
+      "brier_vs_parent": null,
+      "confidence_p": null,
+      "date_first_tested": null,
+      "date_last_updated": null
+    },
+    "reflection_notes": [
+      "The Dec-31-2025 observation is a second confirmed warm-bin chinook false positive, directly extending hypothesis 209917e1 which was based on only one data point. The new case has an even higher NWS forecast (65.6\u00b0F vs 49.5\u00b0F) and similarly near-zero error (+1.6\u00b0F vs +0.5\u00b0F), strengthening the pattern. This child node formalizes the two-data-point empirical foundation for splitting or skipping warm-bin chinooks and provides a specific N threshold (6 observations in the NWS>=50\u00b0F bin) for when to act on the pattern definitively."
+    ],
+    "coverage_gaps": []
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "version": "1.9",
+  "last_updated": "2026-03-14T23:45:47.480669+00:00",
+  "station": "KDEN",
+  "bias_corrections": {
+    "KDEN": {
+      "clear_adj_f": 0.0,
+      "cold_front_adj_f": 4.5,
+      "chinook_adj_f": -5.5,
+      "heat_dome_adj_f": -2.5,
+      "clear_cool_adj_f": 0.0,
+      "clear_warm_adj_f": 1.3
+    }
+  },
+  "regime_confidence_scalers": {
+    "clear": 1.0,
+    "cold_front": 1.0,
+    "chinook": 0.75,
+    "heat_dome": 0.9
+  },
+  "conditional_rules": {
+    "KDEN": {
+      "cold_front": [
+        {
+          "field": "nws_forecast",
+          "op": "<",
+          "threshold": 40,
+          "bias_adj_f": 5.5
+        },
+        {
+          "field": "nws_forecast",
+          "op": "<",
+          "threshold": 55,
+          "bias_adj_f": 4.5
+        },
+        {
+          "field": "nws_forecast",
+          "op": ">=",
+          "threshold": 55,
+          "bias_adj_f": 3.0
+        }
+      ],
+      "chinook": [
+        {
+          "field": "nws_forecast",
+          "op": "<",
+          "threshold": 50,
+          "bias_adj_f": -6.0
+        },
+        {
+          "field": "nws_forecast",
+          "op": ">=",
+          "threshold": 50,
+          "bias_adj_f": -3.5
+        }
+      ]
+    }
+  },
+  "regime_splits": {
+    "clear": {
+      "field": "nws_forecast",
+      "splits": [
+        {
+          "op": "<",
+          "threshold": 53,
+          "sub_regime": "clear_cool"
+        },
+        {
+          "op": ">=",
+          "threshold": 53,
+          "sub_regime": "clear_warm"
+        }
+      ],
+      "default_sub_regime": "clear_cool"
+    }
+  },
+  "entry_rules": {
+    "min_spread": 0.03,
+    "max_spread": 0.08,
+    "skip_regimes": [
+      "clear_cool",
+      "clear_warm",
+      "heat_dome",
+      "cold_front"
+    ]
+  },
+  "beliefs": [
+    "Chinook regime warm-bin false positive confirmed (second instance): 2025-12-31 (NWS=65.6\u00b0F, actual=64.0\u00b0F, error=+1.6\u00b0F) is the second case (after 2025-01-27 NWS=49.5\u00b0F, error=+0.5\u00b0F) where a chinook-labeled day showed near-zero or positive NWS error rather than the expected large NWS underforecast. Both false positives have NWS forecast >= 49.5\u00b0F. All confirmed true chinook events in the dataset (NWS=34\u00b0F, 41\u00b0F, 41.7\u00b0F, 45.8\u00b0F, 53.2\u00b0F, 58.8\u00b0F) show negative errors ranging from -2.3\u00b0F to -8.9\u00b0F. There is a now-emerging pattern that warm-base-state chinook labels (NWS>=~50\u00b0F) have much higher false-positive rates. A conditional rule splitting NWS<50\u00b0F (use -6.0\u00b0F correction) from NWS>=50\u00b0F (use -3.5\u00b0F correction) has been implemented as a provisional fix pending more data.",
+    "Current chinook conditional rule (implemented v1.9): NWS<50\u00b0F \u2192 bias=-6.0\u00b0F; NWS>=50\u00b0F \u2192 bias=-3.5\u00b0F. This is based on N=5 current-window observations plus prior history. The warm-bin correction of -3.5\u00b0F is high-uncertainty and should be treated as provisional. If additional NWS>=50\u00b0F chinook false positives appear (error near zero or positive), the warm-bin correction should be reduced toward 0.0\u00b0F or the regime should be added to skip_regimes for NWS>=55\u00b0F. The cold-bin -6.0\u00b0F correction is better supported (2 observations, both strongly negative errors).",
+    "Chinook regime confidence scaler reduced to 0.75 following 0.192 Brier in the current window, driven by the Dec-31 warm-bin false positive (brier=0.9584). The scaler will be restored to 1.0 when the conditional rule is validated over at least 5 more observations with Brier below 0.15."
+  ],
+  "regime_confidence": {
+    "clear_cool": 0.9,
+    "clear_warm": 0.85,
+    "chinook": 0.75,
+    "cold_front": 0.75
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-03-14T21:17:17.546158+00:00",
+  "station": "KDEN",
+  "bias_corrections": {
+    "KDEN": {
+      "clear_adj_f": 1.2,
+      "cold_front_adj_f": -3.5,
+      "chinook_adj_f": 4.8,
+      "heat_dome_adj_f": 2.1
+    }
+  },
+  "regime_confidence_scalers": {
+    "clear": 1.0,
+    "cold_front": 0.9,
+    "chinook": 0.7,
+    "heat_dome": 0.9
+  },
+  "entry_rules": {
+    "min_spread": 0.03,
+    "max_spread": 0.08,
+    "skip_regimes": []
+  },
+  "beliefs": [
+    "NWS airport stations have a warm bias of ~1-2\u00b0F in clear conditions",
+    "Cold front passages cause NWS to overshoot high temp by 3-5\u00b0F at continental stations",
+    "Chinook events invert the normal bias \u2014 NWS underestimates warming"
+  ]
+}
