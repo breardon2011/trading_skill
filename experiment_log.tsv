@@ -1,0 +1,2 @@
+exp_id	timestamp	strategy_hash	city	is_accuracy	is_sharpe	is_trades	oos_accuracy	oos_sharpe	oos_trades	oos_edge	oos_pnl	oos_brier	passed	committed	pitfalls	notes
+1	2026-03-14T22:36:11.605839+00:00	3f272f5073c7	NYC	0.4043	3.2192	47	0.4583	4.8832	24	19.71	11.96	0.2704	True	False	small_sample(warning)	Model Convergence Confidence
