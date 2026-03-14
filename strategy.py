@@ -1,152 +1,133 @@
 """
-Model Convergence Confidence Strategy
-When NWS and Open-Meteo forecasts strongly agree (within 1-2°F), forecast confidence is high 
-but markets often still price significant uncertainty. Physical convergence of different models 
-indicates reduced forecast error, creating opportunities where market spreads are too wide.
+Forecast Error Volatility Signal Strategy
+Use precipitation and wind as proxies for atmospheric instability, which correlates 
+with forecast error variance. When volatility is high, widen forecast distribution 
+and look for mispriced tail buckets. When volatility is low, concentrate probability 
+mass and fade wide market spreads.
 """
-import re
 import math
 from typing import Dict
 
 
 def predict(city: str, date: str, weather_data: Dict, market_data: Dict) -> Dict:
     forecast_high = weather_data.get("forecast_high")
-    forecast_low = weather_data.get("forecast_low")
+    precipitation = weather_data.get("precipitation")
+    max_wind = weather_data.get("max_wind") 
+    month = weather_data.get("month", 6)
     climate_normals = weather_data.get("climate_normals", {})
     
-    if forecast_high is None or forecast_low is None or not climate_normals:
+    if forecast_high is None or not climate_normals:
         return {}
     
-    # For now, we'll assume model convergence based on forecast precision
-    # In a real implementation, we'd compare NWS vs Open-Meteo forecasts
-    # Here we simulate convergence by looking at how "round" the forecasts are
-    # and climate variability context
+    # Calculate forecast volatility score from atmospheric instability proxies
+    volatility_score = 0.0
     
-    # Get climate standard deviations for normalization
-    climate_std_high = climate_normals.get("std_high", 8.0)
-    climate_std_low = climate_normals.get("std_low", 6.0)
+    # Precipitation component (0-0.4 scale)
+    if precipitation is not None and precipitation > 0:
+        # Higher precip = higher forecast uncertainty
+        precip_factor = min(0.4, precipitation * 0.1)  # Cap at 0.4
+        volatility_score += precip_factor
     
-    # Simulate model convergence signal
-    # Models tend to agree more when forecasts are near climate normals
-    # and when temperature gradients are moderate
+    # Wind component (0-0.4 scale)  
+    if max_wind is not None and max_wind > 0:
+        # Higher wind = more atmospheric mixing/instability
+        wind_factor = min(0.4, max_wind * 0.02)  # Cap at 0.4 (20mph+)
+        volatility_score += wind_factor
+    
+    # Seasonal transition component (0-0.4 scale)
+    # Higher uncertainty during shoulder seasons (spring/fall)
+    seasonal_months = [3, 4, 5, 9, 10, 11]  # Mar-May, Sep-Nov
+    if month in seasonal_months:
+        volatility_score += 0.3
+    elif month in [12, 1, 2, 6, 7, 8]:  # Stable seasons
+        volatility_score += 0.1
+    
+    # Normalize volatility score to 0-1
+    volatility_score = min(1.0, volatility_score)
+    
+    # Get climate statistics
     climate_avg_high = climate_normals.get("avg_high", 70)
-    climate_avg_low = climate_normals.get("avg_low", 50)
+    climate_std_high = climate_normals.get("std_high", 8.0)
     
-    # Calculate forecast deviation from normals in standard deviations
-    high_z_score = abs(forecast_high - climate_avg_high) / climate_std_high if climate_std_high > 0 else 0
-    low_z_score = abs(forecast_low - climate_avg_low) / climate_std_low if climate_std_low > 0 else 0
+    # Calculate forecast error standard deviation based on volatility
+    base_forecast_error = 3.0  # Base NWS forecast error (~3F)
+    if volatility_score > 0.6:  # High volatility
+        forecast_std = base_forecast_error * (1.0 + volatility_score * 0.8)  # Up to 80% increase
+    else:  # Low volatility  
+        forecast_std = base_forecast_error * (0.7 + volatility_score * 0.3)  # 70-100% of base
     
-    # Model convergence is higher when forecasts are within 1.5 std devs of normal
-    # and when the diurnal range is reasonable
-    range_forecast = forecast_high - forecast_low
-    range_normal = climate_avg_high - climate_avg_low
-    range_ratio = range_forecast / range_normal if range_normal > 0 else 1.0
-    
-    # Convergence score: higher when forecasts are moderate and range is normal
-    convergence_score = 1.0
-    if high_z_score > 1.5:
-        convergence_score *= (2.0 / (high_z_score + 0.5))
-    if low_z_score > 1.5:
-        convergence_score *= (2.0 / (low_z_score + 0.5))
-    if abs(range_ratio - 1.0) > 0.3:
-        convergence_score *= (1.3 / (abs(range_ratio - 1.0) + 1.0))
-    
-    # Only trade when convergence is high (>0.6)
-    if convergence_score < 0.6:
-        return {}
-    
-    # Parse market buckets
-    high_buckets = []
-    low_buckets = []
-    
-    for bucket in market_data.keys():
-        range_match = re.search(r"(\d+)\s*[-\u2013]\s*(\d+)", bucket)
-        if not range_match:
-            continue
-            
-        bucket_low = float(range_match.group(1))
-        bucket_high = float(range_match.group(2))
+    # Parse market data to find temperature buckets
+    temp_buckets = []
+    for bucket_code, bucket_info in market_data.items():
+        strike_type = bucket_info.get("strike_type")
+        price = bucket_info.get("price", 50)
         
-        if "high" in bucket.lower():
-            high_buckets.append((bucket, bucket_low, bucket_high))
-        elif "low" in bucket.lower():
-            low_buckets.append((bucket, bucket_low, bucket_high))
+        if strike_type == "less":
+            # Bottom bucket: temp < cap_strike
+            cap_strike = bucket_info.get("cap_strike")
+            if cap_strike is not None:
+                temp_buckets.append((bucket_code, float('-inf'), cap_strike, price))
+        elif strike_type == "between":
+            # Middle bucket: floor_strike <= temp < cap_strike  
+            floor_strike = bucket_info.get("floor_strike")
+            cap_strike = bucket_info.get("cap_strike")
+            if floor_strike is not None and cap_strike is not None:
+                temp_buckets.append((bucket_code, floor_strike, cap_strike, price))
+        elif strike_type == "greater":
+            # Top bucket: temp >= floor_strike
+            floor_strike = bucket_info.get("floor_strike")
+            if floor_strike is not None:
+                temp_buckets.append((bucket_code, floor_strike, float('inf'), price))
     
-    if not high_buckets and not low_buckets:
+    if not temp_buckets:
         return {}
     
     predictions = {}
     
-    def calculate_market_implied_volatility(buckets, forecast_temp, climate_std):
-        """Calculate implied volatility from market bucket spreads"""
-        total_prob_weight = 0
-        weighted_variance = 0
-        
-        for bucket_name, bucket_low, bucket_high in buckets:
-            if bucket_name in market_data:
-                bucket_center = (bucket_low + bucket_high) / 2
-                bucket_prob = market_data[bucket_name]["price"] / 100.0
-                bucket_variance = ((bucket_center - forecast_temp) ** 2) * bucket_prob
-                
-                total_prob_weight += bucket_prob
-                weighted_variance += bucket_variance
-        
-        if total_prob_weight > 0.5:  # At least 50% probability covered
-            market_variance = weighted_variance / total_prob_weight
-            return math.sqrt(market_variance)
-        return climate_std  # Default to climate std if insufficient market data
+    # Calculate theoretical probabilities using forecast distribution
+    def normal_cdf(x, mean, std):
+        return 0.5 * (1 + math.erf((x - mean) / (std * math.sqrt(2))))
     
-    def find_consensus_buckets(buckets, forecast_temp, convergence_threshold=3.0):
-        """Find buckets close to the converged forecast"""
-        consensus_buckets = []
-        for bucket_name, bucket_low, bucket_high in buckets:
-            bucket_center = (bucket_low + bucket_high) / 2
-            distance = abs(bucket_center - forecast_temp)
-            if distance <= convergence_threshold:
-                consensus_buckets.append((bucket_name, bucket_low, bucket_high, distance))
-        return consensus_buckets
+    def bucket_probability(low_temp, high_temp, forecast_mean, forecast_std):
+        if low_temp == float('-inf'):
+            return normal_cdf(high_temp, forecast_mean, forecast_std)
+        elif high_temp == float('inf'):
+            return 1.0 - normal_cdf(low_temp, forecast_mean, forecast_std)
+        else:
+            return normal_cdf(high_temp, forecast_mean, forecast_std) - normal_cdf(low_temp, forecast_mean, forecast_std)
     
-    # Calculate market implied volatility for highs
-    if high_buckets:
-        market_vol_high = calculate_market_implied_volatility(high_buckets, forecast_high, climate_std_high)
+    # Strategy logic based on volatility regime
+    for bucket_code, low_temp, high_temp, market_price in temp_buckets:
+        theoretical_prob = bucket_probability(low_temp, high_temp, forecast_high, forecast_std)
+        market_prob = market_price / 100.0
         
-        # Historical forecast error for convergent scenarios is typically lower
-        convergent_error_high = climate_std_high * 0.6  # 40% reduction from normal uncertainty
+        prob_diff = theoretical_prob - market_prob
         
-        # If market volatility exceeds convergent forecast error, bet on consensus buckets
-        if market_vol_high > convergent_error_high * 1.2:  # 20% threshold
-            vol_excess = (market_vol_high - convergent_error_high) / convergent_error_high
+        if volatility_score > 0.6:  # High volatility regime
+            # Look for mispriced tail buckets (market underpricing extreme outcomes)
+            bucket_center = (low_temp + high_temp) / 2 if high_temp != float('inf') and low_temp != float('-inf') else forecast_high
+            distance_from_forecast = abs(bucket_center - forecast_high) if high_temp != float('inf') and low_temp != float('-inf') else 0
             
-            consensus_high_buckets = find_consensus_buckets(high_buckets, forecast_high)
-            for bucket_name, bucket_low, bucket_high, distance in consensus_high_buckets:
-                # Higher confidence for better convergence and larger vol excess
-                base_confidence = convergence_score * min(vol_excess, 1.0) * 0.8
-                distance_factor = max(0.4, 1.0 - distance / 6.0)
-                
-                confidence = base_confidence * distance_factor
-                confidence = max(0.2, min(confidence, 0.9))
-                
-                predictions[bucket_name] = {"confidence": confidence, "side": "yes"}
-    
-    # Calculate market implied volatility for lows
-    if low_buckets:
-        market_vol_low = calculate_market_implied_volatility(low_buckets, forecast_low, climate_std_low)
-        
-        # Historical forecast error for convergent scenarios
-        convergent_error_low = climate_std_low * 0.6
-        
-        # If market volatility exceeds convergent forecast error, bet on consensus buckets
-        if market_vol_low > convergent_error_low * 1.2:
-            vol_excess = (market_vol_low - convergent_error_low) / convergent_error_low
+            # Focus on tail buckets (>1.5 stdev from forecast) that are underpriced
+            if distance_from_forecast > 1.5 * forecast_std and prob_diff > 0.15:
+                confidence = min(0.8, volatility_score * prob_diff * 3.0)
+                if confidence > 0.2:
+                    predictions[bucket_code] = {"confidence": confidence, "side": "yes"}
             
-            consensus_low_buckets = find_consensus_buckets(low_buckets, forecast_low)
-            for bucket_name, bucket_low, bucket_high, distance in consensus_low_buckets:
-                base_confidence = convergence_score * min(vol_excess, 1.0) * 0.8
-                distance_factor = max(0.4, 1.0 - distance / 6.0)
-                
-                confidence = base_confidence * distance_factor
-                confidence = max(0.2, min(confidence, 0.9))
-                
-                predictions[bucket_name] = {"confidence": confidence, "side": "yes"}
+        else:  # Low volatility regime  
+            # Concentrate probability mass - fade wide spreads, bet on consensus
+            distance_from_forecast = abs(forecast_high - (low_temp + high_temp) / 2) if high_temp != float('inf') and low_temp != float('-inf') else 0
+            
+            # Look for consensus buckets (close to forecast) that are underpriced
+            if distance_from_forecast < forecast_std and prob_diff > 0.1:
+                confidence = min(0.7, (1.0 - volatility_score) * prob_diff * 4.0)  
+                if confidence > 0.2:
+                    predictions[bucket_code] = {"confidence": confidence, "side": "yes"}
+            
+            # Also fade overpriced distant buckets  
+            elif distance_from_forecast > 2.0 * forecast_std and prob_diff < -0.1:
+                confidence = min(0.6, (1.0 - volatility_score) * abs(prob_diff) * 2.0)
+                if confidence > 0.2:
+                    predictions[bucket_code] = {"confidence": confidence, "side": "no"}
     
     return predictions

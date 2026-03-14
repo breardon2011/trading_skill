@@ -1,2 +1,12 @@
 exp_id	timestamp	strategy_hash	city	is_accuracy	is_sharpe	is_trades	oos_accuracy	oos_sharpe	oos_trades	oos_edge	oos_pnl	oos_brier	passed	committed	pitfalls	notes
 1	2026-03-14T22:36:11.605839+00:00	3f272f5073c7	NYC	0.4043	3.2192	47	0.4583	4.8832	24	19.71	11.96	0.2704	True	False	small_sample(warning)	Model Convergence Confidence
+2	2026-03-14T22:37:44.795817+00:00	5fbbd51aecf2	NYC	0.1333	-1.7255	15	0.0556	-7.1955	18	32.38	-6.43	0.2359	False	False	overfit(warning); small_sample(warning)	Alert-Driven Volatility Expansion
+3	2026-03-14T22:49:21.727529+00:00	fccb54e13a11	AUS	0.1728	-35.1607	758	0.1692	-54.9809	325	64.97	-25.74	0.4863	False	False	look_ahead(critical)	Urban Heat Island Underpricing
+3	2026-03-14T22:49:21.736893+00:00	fccb54e13a11	CHI	0.1796	-16.6837	735	0.1743	-51.5397	327	62.47	-25.9	0.4597	False	False	look_ahead(critical)	Urban Heat Island Underpricing
+4	2026-03-14T22:50:16.341344+00:00	f7fc5d7b520a	AUS	0.1726	-35.5666	736	0.1623	-48.8565	308	62.29	-23.08	0.4254	False	False	clean	NWS Conservative Bias Exploitation
+4	2026-03-14T22:50:16.353502+00:00	f7fc5d7b520a	CHI	0.1731	-18.6294	728	0.1702	-52.0678	329	61.16	-24.91	0.4117	False	False	clean	NWS Conservative Bias Exploitation
+5	2026-03-14T23:11:38.180514+00:00	d79ef6efbf52	AUS	0.2994	-0.6025	618	0.3373	-4.1486	255	36.16	-112.74	0.3397	False	False	clean	Extreme Temperature Volatility Expansion
+6	2026-03-14T23:13:32.781427+00:00	912c20cae9ed	AUS	0.2833	-0.1191	720	0.3052	-4.0293	308	45.69	-135.11	0.4027	False	False	clean	Model Ensemble Consensus-Divergence Strategy
+7	2026-03-14T23:14:57.502456+00:00	1cb527e3ef23	AUS	0.1	-1.8543	70	0.2	6.7976	10	34.69	3.41	0.272	False	False	small_sample(critical); suspicious_results(critical)	Market Mispricing During Forecast Regime Changes
+8	2026-03-14T23:23:13.183944+00:00	0020fda9b337	AUS	0.0	-24.1888	13	0.0	-47.6235	2	18.5	-0.06	0.04	False	False	small_sample(critical)	Spring Shoulder Season Regime Detection
+9	2026-03-14T23:24:30.841483+00:00	84d7390082a1	AUS	0.1421	1.9571	394	0.1325	1.038	166	36.07	13.71	0.2922	True	False	clean	Forecast Error Volatility Signal
