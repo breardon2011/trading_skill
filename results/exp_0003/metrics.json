@@ -1,0 +1,84 @@
+{
+  "experiment": 3,
+  "hypothesis": "Urban Heat Island Underpricing",
+  "phase": "explore",
+  "strategy_hash": "fccb54e13a11",
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.1728,
+        "brier_score": 0.4805,
+        "edge_pct": 64.15,
+        "total_pnl": -67.12,
+        "sharpe_ratio": -35.1607,
+        "max_drawdown_pct": 6.66,
+        "total_trades": 758,
+        "win_rate": 0.0,
+        "avg_confidence": 0.7249,
+        "return_pct": -6.71
+      },
+      "oos": {
+        "accuracy": 0.1692,
+        "brier_score": 0.4863,
+        "edge_pct": 64.97,
+        "total_pnl": -25.74,
+        "sharpe_ratio": -54.9809,
+        "max_drawdown_pct": 2.53,
+        "total_trades": 325,
+        "win_rate": 0.0,
+        "avg_confidence": 0.7267,
+        "return_pct": -2.57
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -54.981"
+      ],
+      "pitfalls": [
+        {
+          "type": "look_ahead",
+          "severity": "critical",
+          "message": "Possible look-ahead bias: Reference to settlement value",
+          "recommendation": "Remove reference to 'settlement' from predict(). Use only forecast data."
+        }
+      ]
+    },
+    "CHI": {
+      "is": {
+        "accuracy": 0.1796,
+        "brier_score": 0.4726,
+        "edge_pct": 63.14,
+        "total_pnl": -71.9,
+        "sharpe_ratio": -16.6837,
+        "max_drawdown_pct": 7.14,
+        "total_trades": 735,
+        "win_rate": 0.0014,
+        "avg_confidence": 0.7244,
+        "return_pct": -7.19
+      },
+      "oos": {
+        "accuracy": 0.1743,
+        "brier_score": 0.4597,
+        "edge_pct": 62.47,
+        "total_pnl": -25.9,
+        "sharpe_ratio": -51.5397,
+        "max_drawdown_pct": 2.54,
+        "total_trades": 327,
+        "win_rate": 0.0,
+        "avg_confidence": 0.7194,
+        "return_pct": -2.59
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -51.540"
+      ],
+      "pitfalls": [
+        {
+          "type": "look_ahead",
+          "severity": "critical",
+          "message": "Possible look-ahead bias: Reference to settlement value",
+          "recommendation": "Remove reference to 'settlement' from predict(). Use only forecast data."
+        }
+      ]
+    }
+  }
+}

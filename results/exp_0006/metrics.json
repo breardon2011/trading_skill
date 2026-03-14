@@ -1,0 +1,56 @@
+{
+  "experiment": 6,
+  "hypothesis": "Model Ensemble Consensus-Divergence Strategy",
+  "phase": "explore",
+  "strategy_hash": "912c20cae9ed",
+  "reflection": {
+    "diagnosis": "The Model Ensemble Consensus-Divergence Strategy fundamentally misidentified the source of market inefficiency. While the hypothesis that model disagreement creates mispricing is sound, the execution failed on multiple fronts: (1) Forecast deviation from climate normals is NOT a reliable proxy for model disagreement - extreme but confident forecasts can deviate significantly while models agree, (2) The strategy systematically overestimated uncertainty during what were actually high-confidence extreme forecasts, leading to chronic underperformance, (3) Position sizing was misaligned - high 'disagreement_factor' led to larger positions on boundary buckets during precisely the wrong conditions.",
+    "patterns": {
+      "systematic_bias": "Strategy consistently lost money (Sharpe -4.029, 48% win rate OOS) by betting against accurate extreme forecasts. The 28.3% IS accuracy suggests the disagreement proxy was fundamentally flawed.",
+      "calibration_failure": "Brier score of 0.403 with 74.5% average confidence indicates severe overconfidence. Strategy was most confident when it should have been least confident.",
+      "regime_insensitivity": "Single-city failure (AUS) suggests the disagreement proxy may work differently across climate regimes, but the strategy didn't account for local forecast skill variations.",
+      "strike_selection_error": "Edge of only 45.7% despite targeting 'boundary buckets' suggests wrong strikes were selected - likely betting on uncertainty where markets were actually well-calibrated."
+    },
+    "suggestions": {
+      "hypothesis_refinement": "True model disagreement requires ensemble spread data, not forecast-climatology deviation. Consider using forecast uncertainty metrics (e.g., NWS confidence intervals) or temperature gradient volatility as better proxies.",
+      "calibration_fix": "Implement dynamic confidence scaling based on historical forecast skill by temperature range and season. The current disagreement_factor likely needs inversion or complete redesign.",
+      "regime_awareness": "Add city-specific calibration - forecast skill varies dramatically by geography and season. AUS may have different model performance characteristics than other cities.",
+      "position_sizing_overhaul": "Current sizing amplifies losses during high-deviation periods. Consider inverse sizing or flat betting until the disagreement proxy is validated."
+    },
+    "confidence": 0.85,
+    "key_insight": "The strategy confused forecast extremeness with forecast uncertainty - a critical error. Extreme but accurate forecasts (far from climatology) were treated as high-disagreement opportunities, when they may actually represent high-confidence model consensus on unusual but predictable weather patterns. The real edge may be in the opposite direction: betting WITH extreme forecasts when they deviate significantly from climatology, as this could indicate strong atmospheric signals that models agree upon but markets underweight."
+  },
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.2833,
+        "brier_score": 0.4186,
+        "edge_pct": 44.75,
+        "total_pnl": -9.71,
+        "sharpe_ratio": -0.1191,
+        "max_drawdown_pct": 16.07,
+        "total_trades": 720,
+        "win_rate": 0.5486,
+        "avg_confidence": 0.7309,
+        "return_pct": -0.97
+      },
+      "oos": {
+        "accuracy": 0.3052,
+        "brier_score": 0.4027,
+        "edge_pct": 45.69,
+        "total_pnl": -135.11,
+        "sharpe_ratio": -4.0293,
+        "max_drawdown_pct": 15.15,
+        "total_trades": 308,
+        "win_rate": 0.4805,
+        "avg_confidence": 0.7446,
+        "return_pct": -13.51
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -4.029"
+      ],
+      "pitfalls": []
+    }
+  }
+}

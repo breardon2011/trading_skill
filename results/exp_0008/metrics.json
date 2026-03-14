@@ -1,0 +1,54 @@
+{
+  "experiment": 8,
+  "hypothesis": "Spring Shoulder Season Regime Detection",
+  "phase": "pivot",
+  "strategy_hash": "0020fda9b337",
+  "reflection": {
+    "diagnosis": "Classic shoulder season fallacy - you assumed March-May regime uncertainty creates edge, but the code was incomplete and only generated 13 IS trades with 0% accuracy. The strategy filtered too aggressively (requiring >1.5 std dev forecast departures) and likely had bugs in tail bucket identification. Even if complete, spring volatility is already well-priced by sophisticated Kalshi participants.",
+    "patterns": "Complete strategy failure with 0% win rate suggests fundamental coding errors rather than calibration issues. The 18.5% edge metric is meaningless with zero wins. Pattern across recent experiments shows consistent negative Sharpe ratios (-0.6 to -54.9) indicating systematic model miscalibration or look-ahead bias, not just bad luck.",
+    "suggestions": "Abandon seasonal regime detection entirely. Instead, implement a simple forecast error mean reversion strategy: when NWS forecast deviates >2\u00b0F from 3-day moving average of actual temperatures, fade the extreme buckets with 0.05-0.10 position size. Start with a complete, testable implementation.",
+    "confidence": 0.9,
+    "key_insight": "Your hypothesis about shoulder season inefficiency is theoretically sound but practically irrelevant when the code doesn't execute properly - focus on implementation completeness before sophisticated regime detection."
+  },
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.0,
+        "brier_score": 0.04,
+        "edge_pct": 18.46,
+        "total_pnl": -0.41,
+        "sharpe_ratio": -24.1888,
+        "max_drawdown_pct": 0.04,
+        "total_trades": 13,
+        "win_rate": 0.0,
+        "avg_confidence": 0.2,
+        "return_pct": -0.04
+      },
+      "oos": {
+        "accuracy": 0.0,
+        "brier_score": 0.04,
+        "edge_pct": 18.5,
+        "total_pnl": -0.06,
+        "sharpe_ratio": -47.6235,
+        "max_drawdown_pct": 0.0,
+        "total_trades": 2,
+        "win_rate": 0.0,
+        "avg_confidence": 0.2,
+        "return_pct": -0.01
+      },
+      "passed": false,
+      "reasons": [
+        "too few trades: 2 (need >= 10)",
+        "low Sharpe: -47.623"
+      ],
+      "pitfalls": [
+        {
+          "type": "small_sample",
+          "severity": "critical",
+          "message": "Only 2 OOS trades (need >= 30 for significance)",
+          "recommendation": "Extend backtest period or add more cities."
+        }
+      ]
+    }
+  }
+}

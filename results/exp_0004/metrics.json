@@ -1,0 +1,70 @@
+{
+  "experiment": 4,
+  "hypothesis": "NWS Conservative Bias Exploitation",
+  "phase": "explore",
+  "strategy_hash": "f7fc5d7b520a",
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.1726,
+        "brier_score": 0.5014,
+        "edge_pct": 65.89,
+        "total_pnl": -66.81,
+        "sharpe_ratio": -35.5666,
+        "max_drawdown_pct": 6.64,
+        "total_trades": 736,
+        "win_rate": 0.0,
+        "avg_confidence": 0.7613,
+        "return_pct": -6.68
+      },
+      "oos": {
+        "accuracy": 0.1623,
+        "brier_score": 0.4254,
+        "edge_pct": 62.29,
+        "total_pnl": -23.08,
+        "sharpe_ratio": -48.8565,
+        "max_drawdown_pct": 2.27,
+        "total_trades": 308,
+        "win_rate": 0.0,
+        "avg_confidence": 0.6884,
+        "return_pct": -2.31
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -48.856"
+      ],
+      "pitfalls": []
+    },
+    "CHI": {
+      "is": {
+        "accuracy": 0.1731,
+        "brier_score": 0.4953,
+        "edge_pct": 65.41,
+        "total_pnl": -69.97,
+        "sharpe_ratio": -18.6294,
+        "max_drawdown_pct": 6.95,
+        "total_trades": 728,
+        "win_rate": 0.0014,
+        "avg_confidence": 0.7549,
+        "return_pct": -7.0
+      },
+      "oos": {
+        "accuracy": 0.1702,
+        "brier_score": 0.4117,
+        "edge_pct": 61.16,
+        "total_pnl": -24.91,
+        "sharpe_ratio": -52.0678,
+        "max_drawdown_pct": 2.45,
+        "total_trades": 329,
+        "win_rate": 0.0,
+        "avg_confidence": 0.6797,
+        "return_pct": -2.49
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -52.068"
+      ],
+      "pitfalls": []
+    }
+  }
+}

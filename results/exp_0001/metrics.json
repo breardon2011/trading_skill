@@ -1,0 +1,44 @@
+{
+  "experiment": 1,
+  "hypothesis": "Model Convergence Confidence",
+  "phase": "explore",
+  "strategy_hash": "3f272f5073c7",
+  "results": {
+    "NYC": {
+      "is": {
+        "accuracy": 0.4043,
+        "brier_score": 0.2668,
+        "edge_pct": 16.82,
+        "total_pnl": 13.92,
+        "sharpe_ratio": 3.2192,
+        "max_drawdown_pct": 0.9,
+        "total_trades": 47,
+        "win_rate": 0.4043,
+        "avg_confidence": 0.3938,
+        "return_pct": 1.39
+      },
+      "oos": {
+        "accuracy": 0.4583,
+        "brier_score": 0.2704,
+        "edge_pct": 19.71,
+        "total_pnl": 11.96,
+        "sharpe_ratio": 4.8832,
+        "max_drawdown_pct": 0.42,
+        "total_trades": 24,
+        "win_rate": 0.4583,
+        "avg_confidence": 0.3859,
+        "return_pct": 1.2
+      },
+      "passed": true,
+      "reasons": [],
+      "pitfalls": [
+        {
+          "type": "small_sample",
+          "severity": "warning",
+          "message": "Only 24 OOS trades (need >= 30 for significance)",
+          "recommendation": "Extend backtest period or add more cities."
+        }
+      ]
+    }
+  }
+}
