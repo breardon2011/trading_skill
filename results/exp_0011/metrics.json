@@ -1,0 +1,51 @@
+{
+  "experiment": 11,
+  "hypothesis": "Heat Dome Probability Concentration",
+  "phase": "reflect",
+  "strategy_hash": "ea35cdd659f1",
+  "reflection": {
+    "diagnosis": "This is a textbook case of p-hacking disguised as domain expertise. Your 'heat dome' signal fired on only 30 trades IS and 24 OOS - far too few for statistical significance. The OOS Sharpe of 0.471 is mediocre noise, not edge, and your 8.3% accuracy with 78.9% confidence screams massive miscalibration.",
+    "patterns": "The strategy shows classic overfitting: dramatic IS/OOS performance divergence (Sharpe -3.188 to 0.471), extremely low trade frequency indicating cherry-picked conditions, and severe overconfidence (predicting 78.9% confidence while achieving 8.3% accuracy). The 'heat dome' filter is so restrictive it's essentially curve-fitting to a handful of favorable outcomes.",
+    "suggestions": "Abandon the heat dome filter entirely and test a simpler approach: trade all days where forecast_high > climate_normal + 5F (not 10F) with forecast_std = 3.5F (not 2.0F). This will generate 150+ trades for proper statistical testing while reducing your catastrophic overconfidence.",
+    "confidence": 0.95,
+    "key_insight": "You're not trading a systematic edge - you're curve-fitting to weather trivia that generates too few trades to distinguish skill from luck."
+  },
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.0667,
+        "brier_score": 0.6589,
+        "edge_pct": 69.95,
+        "total_pnl": -4.02,
+        "sharpe_ratio": -3.1879,
+        "max_drawdown_pct": 0.62,
+        "total_trades": 30,
+        "win_rate": 0.0667,
+        "avg_confidence": 0.7642,
+        "return_pct": -0.4
+      },
+      "oos": {
+        "accuracy": 0.0833,
+        "brier_score": 0.6365,
+        "edge_pct": 71.82,
+        "total_pnl": 1.14,
+        "sharpe_ratio": 0.4707,
+        "max_drawdown_pct": 0.52,
+        "total_trades": 24,
+        "win_rate": 0.0833,
+        "avg_confidence": 0.7893,
+        "return_pct": 0.11
+      },
+      "passed": true,
+      "reasons": [],
+      "pitfalls": [
+        {
+          "type": "small_sample",
+          "severity": "warning",
+          "message": "Only 24 OOS trades (need >= 30 for significance)",
+          "recommendation": "Extend backtest period or add more cities."
+        }
+      ]
+    }
+  }
+}

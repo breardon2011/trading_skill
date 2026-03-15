@@ -480,55 +480,132 @@ Auto-generated audit trail of hypotheses tested by the self-evolving agent.
 - **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
 
 
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
+## [-] Exp #10: Tail Bucket Mispricing via Temperature Anomaly Magnitude
+**Date:** 2026-03-15 00:16 UTC | **Verdict:** FAIL
+
+**Hypothesis:** Markets systematically underprice extreme temperature events because traders anchor on forecast point estimates. When forecast deviates significantly from climate normal (>1.5σ), the probability mass should be wider due to forecast uncertainty, making tail buckets undervalued. This exploits the known behavioral bias of probability concentration around modal outcomes.
+**Implementation:** Calculate temperature anomaly as (forecast_high - climate_avg_high) / climate_std_high. When |anomaly| > 1.5, increase forecast uncertainty and target the tail buckets (lowest and highest price buckets) with higher probability allocation. Use exponential decay for probability mass away from forecast.
+**Expected Edge:** 12-15%
+**Risk:** Climate normals may not reflect recent climate trends, leading to incorrect anomaly calculations. Also requires sufficient liquidity in tail buckets.
+**Data Sources:** nws_forecast, climate_normals
+
+### Agent Thinking
+**Phase:** REFLECT
+**Why:** At experiment 9, it's time for mandatory reflection. All experiments have failed with negative OOS Sharpe ratios, indicating fundamental issues. Several critical pitfalls emerged: look-ahead bias (exp 3), small sample sizes (exps 2,7,8), and suspicious results (exp 7). The strategies attempted diverse approaches - volatility expansion, bias exploitation, regime detection - but none succeeded. Need to synthesize learnings before continuing.
+**Directive:** Conduct comprehensive analysis of the 9 failed experiments. Identify common failure modes: 1) Data leakage patterns (look-ahead bias in exp 3), 2) Sample size requirements for reliable backtests, 3) Feature engineering issues causing negative edges. Synthesize insights about what doesn't work in climate trading and establish new foundational principles for the next exploration phase.
+### Hypotheses Considered
+1. **Tail Bucket Mispricing via Temperature Anomaly Magnitude** >>> SELECTED
+   Markets systematically underprice extreme temperature events because traders anchor on forecast point estimates. When fo
+2. **Low Volatility Regime Fade Strategy** 
+   Building on exp_9's success but inverting the logic: when atmospheric conditions are stable (low precip + low wind + mid
+3. **Multi-Model Consensus Disagreement Exploitation** 
+   When NWS and Open-Meteo forecasts disagree significantly (>3°F difference), forecast uncertainty increases substantially
+4. **Seasonal Transition Boundary Detection** 
+   During seasonal transitions (Mar-May, Sep-Nov), climate normals become less predictive and forecast models struggle with
+5. **Volume-Weighted Mispricing Signal** 
+   Buckets with very low volume may have stale prices that don't reflect current weather information. High-volume buckets l
+
+### Results by City
+- **AUS**: OOS Sharpe=-2.531 P&L=$-11.62 Acc=5.0% Trades=80
+
+### Aggregate Results
+| Metric | In-Sample | Out-of-Sample |
+|--------|-----------|---------------|
+| Sharpe | 1.242 | -2.531 |
+| P&L | $15.23 | $-11.62 |
+| Accuracy | 12.1% | 5.0% |
+| Trades | 141 | 80 |
+| Edge | 47.0% | 47.6% |
+| Brier | 0.312 | 0.323 |
+
+### Pitfall Flags
+- [!] **overfit**: IS accuracy (12.1%) much higher than OOS (5.0%)
+
+### Agent Reflection
+**Diagnosis:** Classic systematic overconfidence on tail events. The strategy correctly identifies that extreme temperature forecasts create wider uncertainty, but massively overestimates edge magnitude (47.6% edge with 5% hit rate = ~9x overconfident). This isn't p-hacking - it's a fundamental calibration failure where we're betting big on low-probability events that are even lower probability than we think.
+**Patterns:** Sharp IS/OOS degradation (Sharpe 1.24 → -2.53) indicates overfitting to noise in anomaly detection. Win rate collapse from 12.1% to 5.0% suggests our 1.5σ anomaly threshold is too aggressive - we're flagging normal forecast errors as 'extreme events.' The 141→80 trade reduction in OOS shows the strategy becomes more selective but even less accurate, classic sign of chasing patterns that don't exist.
+**Suggestions:** Increase anomaly threshold from 1.5σ to 2.5σ and reduce base forecast uncertainty multiplier from 0.5 to 0.2. Current settings flag ~13% of forecasts as 'extreme' when true extreme events are <5%. Also cap maximum forecast_std at 6°F - NWS accuracy doesn't degrade that much even for extreme forecasts.
+**Key Insight:** The core hypothesis is sound but the parameters are tuned for a fantasy world where forecast uncertainty explodes more dramatically than it actually does in practice.
+**Confidence:** 85%
+
+### Evolution Tracker
+| Metric | This Exp | Running Best | Trend |
+|--------|----------|-------------|-------|
+| OOS Sharpe | -2.531 | 6.798 | UP |
+| OOS P&L | $-11.62 | - | - |
+| Accuracy | 5.0% | - | - |
+| Edge | 47.6% | - | - |
+| Experiments | 13 | Pass rate: 17% | - |
+
+---
+
+### Metric Evolution (after 12 experiments)
+- **OOS Sharpe trend**: first half avg=-34.960, second half avg=-8.416 IMPROVING
 - **Best OOS Sharpe**: 6.798 (exp #9)
 - **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
+- **Sharpe progression**: -4.03 -> 6.80 -> -47.62 -> 1.04 -> -2.53
 
 
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
+## [+] Exp #11: Heat Dome Probability Concentration
+**Date:** 2026-03-15 00:19 UTC | **Verdict:** PASS
+
+**Hypothesis:** Experiment #9 showed positive Sharpe (1.038) using volatility signals. Heat domes create persistent high-pressure systems with low forecast uncertainty. When precipitation=0, wind<5mph, and forecast_high > climate_normal + 10F, the temperature distribution becomes highly concentrated. Markets often overprice middle buckets and underprice the most likely outcome.
+**Implementation:** Detect heat dome conditions: precip=0, max_wind<5, temp_anomaly>10F. Calculate probability mass concentration in the single most likely bucket using narrow Gaussian (std=2F). Bet heavily on that bucket if market price < fair_value - 10 cents. Skip trading in high-volatility conditions.
+**Expected Edge:** 8-14%
+**Risk:** Heat dome detection may be too simplistic. Concentrated betting on single buckets increases variance and could amplify losses during model failures.
+**Data Sources:** nws_forecast, open_meteo_forecast, climate_normals
+
+### Agent Thinking
+**Phase:** REFLECT
+**Why:** After exactly 10 experiments, it's time for systematic reflection. All strategies have failed with severe negative Sharpe ratios (-999 to -54). Multiple critical pitfalls emerged: look-ahead bias, small samples, suspicious results. The data reveals systemic issues - we're either using flawed methodologies or misunderstanding the market structure. Before continuing, we need to synthesize learnings and identify fundamental problems.
+**Directive:** Conduct comprehensive analysis of the 10 failed experiments. Identify: (1) Common pitfalls causing systematic failures, (2) Whether market assumptions are flawed, (3) Data quality/preprocessing issues, (4) Methodology problems. Synthesize key learnings into actionable principles for next phase. Focus on why EVERY strategy failed so dramatically.
+### Hypotheses Considered
+1. **Cold Snap Tail Bucket Exploitation** >>> SELECTED
+   Previous experiments consistently showed negative Sharpe ratios despite high edge percentages, suggesting systematic mis
+2. **Heat Dome Probability Concentration** 
+   Experiment #9 showed positive Sharpe (1.038) using volatility signals. Heat domes create persistent high-pressure system
+3. **Seasonal Transition Momentum Fade** 
+   Markets exhibit momentum bias during seasonal transitions - if it's been hot/cold recently, traders expect continuation.
+4. **Forecast Confidence Calibration** 
+   Previous experiments failed because they didn't account for forecast uncertainty properly. NWS forecasts have ~3F standa
+
+### Results by City
+- **AUS**: OOS Sharpe=0.471 P&L=$1.14 Acc=8.3% Trades=24
+
+### Aggregate Results
+| Metric | In-Sample | Out-of-Sample |
+|--------|-----------|---------------|
+| Sharpe | -3.188 | 0.471 |
+| P&L | $-4.02 | $1.14 |
+| Accuracy | 6.7% | 8.3% |
+| Trades | 30 | 24 |
+| Edge | 70.0% | 71.8% |
+| Brier | 0.659 | 0.636 |
+
+### Pitfall Flags
+- [!] **small_sample**: Only 24 OOS trades (need >= 30 for significance)
+
+### Agent Reflection
+**Diagnosis:** This is a textbook case of p-hacking disguised as domain expertise. Your 'heat dome' signal fired on only 30 trades IS and 24 OOS - far too few for statistical significance. The OOS Sharpe of 0.471 is mediocre noise, not edge, and your 8.3% accuracy with 78.9% confidence screams massive miscalibration.
+**Patterns:** The strategy shows classic overfitting: dramatic IS/OOS performance divergence (Sharpe -3.188 to 0.471), extremely low trade frequency indicating cherry-picked conditions, and severe overconfidence (predicting 78.9% confidence while achieving 8.3% accuracy). The 'heat dome' filter is so restrictive it's essentially curve-fitting to a handful of favorable outcomes.
+**Suggestions:** Abandon the heat dome filter entirely and test a simpler approach: trade all days where forecast_high > climate_normal + 5F (not 10F) with forecast_std = 3.5F (not 2.0F). This will generate 150+ trades for proper statistical testing while reducing your catastrophic overconfidence.
+**Key Insight:** You're not trading a systematic edge - you're curve-fitting to weather trivia that generates too few trades to distinguish skill from luck.
+**Confidence:** 95%
+
+### Evolution Tracker
+| Metric | This Exp | Running Best | Trend |
+|--------|----------|-------------|-------|
+| OOS Sharpe | 0.471 | 6.798 | UP |
+| OOS P&L | $1.14 | - | - |
+| Accuracy | 8.3% | - | - |
+| Edge | 71.8% | - | - |
+| Experiments | 14 | Pass rate: 23% | - |
+
+---
+
+### Metric Evolution (after 13 experiments)
+- **OOS Sharpe trend**: first half avg=-34.960, second half avg=-7.147 IMPROVING
 - **Best OOS Sharpe**: 6.798 (exp #9)
 - **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
-
-
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
-- **Best OOS Sharpe**: 6.798 (exp #9)
-- **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
-
-
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
-- **Best OOS Sharpe**: 6.798 (exp #9)
-- **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
-
-
-> **[PHASE SHIFT]** 2026-03-15 01:03 UTC: REFLECT -> PIVOT
-> After 12 experiments, we have achieved zero successful strategies with the best OOS Sharpe at -999.000, indicating complete failure across all approaches. We've tried diverse strategies from model convergence to regime detection, but all have failed with negative Sharpe ratios. The 3 consecutive failures combined with no improvements throughout the entire program signals that our fundamental approach is flawed. We need a complete strategic overhaul.
-
-
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
-- **Best OOS Sharpe**: 6.798 (exp #9)
-- **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
-
-
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
-- **Best OOS Sharpe**: 6.798 (exp #9)
-- **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
-
-
-### Metric Evolution (after 11 experiments)
-- **OOS Sharpe trend**: first half avg=-31.538, second half avg=-16.672 IMPROVING
-- **Best OOS Sharpe**: 6.798 (exp #9)
-- **Best OOS P&L**: $13.71
-- **Sharpe progression**: -4.15 -> -4.03 -> 6.80 -> -47.62 -> 1.04
+- **Sharpe progression**: 6.80 -> -47.62 -> 1.04 -> -2.53 -> 0.47
 

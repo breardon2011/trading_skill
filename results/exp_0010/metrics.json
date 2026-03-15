@@ -1,0 +1,53 @@
+{
+  "experiment": 10,
+  "hypothesis": "Tail Bucket Mispricing via Temperature Anomaly Magnitude",
+  "phase": "reflect",
+  "strategy_hash": "bd372a549f97",
+  "reflection": {
+    "diagnosis": "Classic systematic overconfidence on tail events. The strategy correctly identifies that extreme temperature forecasts create wider uncertainty, but massively overestimates edge magnitude (47.6% edge with 5% hit rate = ~9x overconfident). This isn't p-hacking - it's a fundamental calibration failure where we're betting big on low-probability events that are even lower probability than we think.",
+    "patterns": "Sharp IS/OOS degradation (Sharpe 1.24 \u2192 -2.53) indicates overfitting to noise in anomaly detection. Win rate collapse from 12.1% to 5.0% suggests our 1.5\u03c3 anomaly threshold is too aggressive - we're flagging normal forecast errors as 'extreme events.' The 141\u219280 trade reduction in OOS shows the strategy becomes more selective but even less accurate, classic sign of chasing patterns that don't exist.",
+    "suggestions": "Increase anomaly threshold from 1.5\u03c3 to 2.5\u03c3 and reduce base forecast uncertainty multiplier from 0.5 to 0.2. Current settings flag ~13% of forecasts as 'extreme' when true extreme events are <5%. Also cap maximum forecast_std at 6\u00b0F - NWS accuracy doesn't degrade that much even for extreme forecasts.",
+    "confidence": 0.85,
+    "key_insight": "The core hypothesis is sound but the parameters are tuned for a fantasy world where forecast uncertainty explodes more dramatically than it actually does in practice."
+  },
+  "results": {
+    "AUS": {
+      "is": {
+        "accuracy": 0.1206,
+        "brier_score": 0.3118,
+        "edge_pct": 47.01,
+        "total_pnl": 15.23,
+        "sharpe_ratio": 1.2417,
+        "max_drawdown_pct": 1.05,
+        "total_trades": 141,
+        "win_rate": 0.1206,
+        "avg_confidence": 0.5505,
+        "return_pct": 1.52
+      },
+      "oos": {
+        "accuracy": 0.05,
+        "brier_score": 0.3226,
+        "edge_pct": 47.56,
+        "total_pnl": -11.62,
+        "sharpe_ratio": -2.5312,
+        "max_drawdown_pct": 1.69,
+        "total_trades": 80,
+        "win_rate": 0.05,
+        "avg_confidence": 0.5342,
+        "return_pct": -1.16
+      },
+      "passed": false,
+      "reasons": [
+        "low Sharpe: -2.531"
+      ],
+      "pitfalls": [
+        {
+          "type": "overfit",
+          "severity": "warning",
+          "message": "IS accuracy (12.1%) much higher than OOS (5.0%)",
+          "recommendation": "Strategy may be fitting to noise in training data."
+        }
+      ]
+    }
+  }
+}

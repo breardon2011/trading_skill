@@ -10,3 +10,5 @@ exp_id	timestamp	strategy_hash	city	is_accuracy	is_sharpe	is_trades	oos_accuracy
 7	2026-03-14T23:14:57.502456+00:00	1cb527e3ef23	AUS	0.1	-1.8543	70	0.2	6.7976	10	34.69	3.41	0.272	False	False	small_sample(critical); suspicious_results(critical)	Market Mispricing During Forecast Regime Changes
 8	2026-03-14T23:23:13.183944+00:00	0020fda9b337	AUS	0.0	-24.1888	13	0.0	-47.6235	2	18.5	-0.06	0.04	False	False	small_sample(critical)	Spring Shoulder Season Regime Detection
 9	2026-03-14T23:24:30.841483+00:00	84d7390082a1	AUS	0.1421	1.9571	394	0.1325	1.038	166	36.07	13.71	0.2922	True	False	clean	Forecast Error Volatility Signal
+10	2026-03-15T00:16:13.932980+00:00	bd372a549f97	AUS	0.1206	1.2417	141	0.05	-2.5312	80	47.56	-11.62	0.3226	False	False	overfit(warning)	Tail Bucket Mispricing via Temperature Anomaly Magnitude
+11	2026-03-15T00:19:04.182824+00:00	ea35cdd659f1	AUS	0.0667	-3.1879	30	0.0833	0.4707	24	71.82	1.14	0.6365	True	False	small_sample(warning)	Heat Dome Probability Concentration
