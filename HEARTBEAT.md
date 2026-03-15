@@ -1,9 +1,9 @@
 # Climate Trading Agent Heartbeat
 
-**Last Updated:** 2026-03-14 23:24:43 UTC
+**Last Updated:** 2026-03-15 01:28:29 UTC
 **Status:** RUNNING
-**Experiment:** #10
-**Phase:** explore
+**Experiment:** #12
+**Phase:** reflect
 **Uptime:** 0h 2m
 
 ## Performance
@@ -13,7 +13,7 @@
 | Passed | 2 |
 | Committed (improved) | 0 |
 | Pass rate | 18% |
-| Best OOS Sharpe | 1.038 |
+| Best OOS Sharpe | -999.000 |
 
 ## Last Action
-Exp #9: COMMITTED | Hypothesis: Forecast Error Volatility Signal | Phase: explore
+Exp #11: SKIPPED | Climate-Adjusted Forecast Drift Detection

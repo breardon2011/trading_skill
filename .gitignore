@@ -1,13 +1,19 @@
 # Secrets
 .env
+*.pem
 
 # Python
+env/
 __pycache__/
 *.pyc
 *.pyo
 
 # Data cache (large, regenerable)
 data_cache/
+*.csv
+*.duckdb
+*.egg-info/
+results/
 
 # IDE
 .vscode/
