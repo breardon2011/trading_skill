@@ -602,3 +602,10 @@ Auto-generated audit trail of hypotheses tested by the self-evolving agent.
 | Experiments | 14 | Pass rate: 23% | - |
 
 ---
+
+### Metric Evolution (after 13 experiments)
+- **OOS Sharpe trend**: first half avg=-34.960, second half avg=-7.147 IMPROVING
+- **Best OOS Sharpe**: 6.798 (exp #9)
+- **Best OOS P&L**: $13.71
+- **Sharpe progression**: 6.80 -> -47.62 -> 1.04 -> -2.53 -> 0.47
+
