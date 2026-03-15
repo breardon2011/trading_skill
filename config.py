@@ -23,8 +23,8 @@ CITIES = {
         "nws_gridpoint": ("OKX", 33, 37),  # office, gridX, gridY
         "lat": 40.7128,
         "lon": -73.9352,  # Central Park adjusted
-        "kalshi_high": "KXHIGHTNYCM",
-        "kalshi_low": "KXLOWTNYCM",
+        "kalshi_high": "KXHIGHNYC",
+        "kalshi_low": "KXLOWNYC",
         "timezone": "America/New_York",
     },
     "CHI": {
@@ -33,8 +33,8 @@ CITIES = {
         "nws_gridpoint": ("LOT", 65, 76),
         "lat": 41.8781,
         "lon": -87.6298,
-        "kalshi_high": "KXHIGHTCHIM",
-        "kalshi_low": "KXLOWTCHIM",
+        "kalshi_high": "KXHIGHCHI",
+        "kalshi_low": "KXLOWCHI",
         "timezone": "America/Chicago",
     },
     "LAX": {
@@ -43,8 +43,8 @@ CITIES = {
         "nws_gridpoint": ("LOX", 149, 48),
         "lat": 34.0522,
         "lon": -118.2437,
-        "kalshi_high": "KXHIGHTLAXM",
-        "kalshi_low": "KXLOWTLAXM",
+        "kalshi_high": "KXHIGHLAX",
+        "kalshi_low": "KXLOWLAX",
         "timezone": "America/Los_Angeles",
     },
     "MIA": {
@@ -53,8 +53,8 @@ CITIES = {
         "nws_gridpoint": ("MFL", 75, 56),
         "lat": 25.7617,
         "lon": -80.1918,
-        "kalshi_high": "KXHIGHTMIAM",
-        "kalshi_low": "KXLOWTMIAM",
+        "kalshi_high": "KXHIGHMIA",
+        "kalshi_low": "KXLOWMIA",
         "timezone": "America/New_York",
     },
     "HOU": {
@@ -63,8 +63,8 @@ CITIES = {
         "nws_gridpoint": ("HGX", 65, 97),
         "lat": 29.7604,
         "lon": -95.3698,
-        "kalshi_high": "KXHIGHTHOUM",
-        "kalshi_low": "KXLOWTHOUM",
+        "kalshi_high": "KXHIGHHOU",
+        "kalshi_low": "KXLOWHOU",
         "timezone": "America/Chicago",
     },
     "PHX": {
@@ -73,8 +73,8 @@ CITIES = {
         "nws_gridpoint": ("PSR", 159, 57),
         "lat": 33.4484,
         "lon": -112.0740,
-        "kalshi_high": "KXHIGHTPHXM",
-        "kalshi_low": "KXLOWTPHXM",
+        "kalshi_high": "KXHIGHTPHX",
+        "kalshi_low": "KXLOWTPHX",
         "timezone": "America/Phoenix",
     },
     "DEN": {
@@ -83,8 +83,8 @@ CITIES = {
         "nws_gridpoint": ("BOU", 62, 60),
         "lat": 39.7392,
         "lon": -104.9903,
-        "kalshi_high": "KXHIGHTDENM",
-        "kalshi_low": "KXLOWTDENM",
+        "kalshi_high": "KXHIGHDEN",
+        "kalshi_low": "KXLOWDEN",
         "timezone": "America/Denver",
     },
     "ATL": {
@@ -93,8 +93,8 @@ CITIES = {
         "nws_gridpoint": ("FFC", 50, 86),
         "lat": 33.7490,
         "lon": -84.3880,
-        "kalshi_high": "KXHIGHTATLM",
-        "kalshi_low": "KXLOWTATLM",
+        "kalshi_high": "KXHIGHTATL",
+        "kalshi_low": "KXLOWTATL",
         "timezone": "America/New_York",
     },
     "AUS": {
